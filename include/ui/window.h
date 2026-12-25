@@ -1,5 +1,6 @@
 #include "../core/log.h"
 #include "../core/vault.h"
+#include "filetree.h"
 #include <QMainWindow>
 #include <QTextEdit>
 
@@ -13,7 +14,6 @@
 class Window : public QMainWindow {
 public:
   Window() {
-    Vault a;
     setWindowTitle("phos");
     resize(900, 600);
 
@@ -29,12 +29,10 @@ public:
     splitter->setSizes({220, 680});
 
     setCentralWidget(splitter);
-
-    const QFileInfoList notes = a.list_notes("~/phos-notes");
-    for (const QFileInfo &info : notes) {
-      auto *item = new QListWidgetItem(info.completeBaseName(), list_view);
-      item->setData(Qt::UserRole, info.absoluteFilePath());
-    }
+    const auto root = QString::fromStdString(Vault::home_path("~/phos-notes"));
+    splitter->insertWidget(0, new FileTree(root, splitter));
+    splitter->setStretchFactor(0, 0);
+    splitter->setStretchFactor(1, 1);
 
     PHOS_LOG(logalter::LogLevel::INFO, "works {}", "phos");
   }
