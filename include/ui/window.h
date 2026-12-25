@@ -18,19 +18,15 @@ public:
     resize(900, 600);
 
     QTextEdit *editor = new QTextEdit(this);
-
     QSplitter *splitter = new QSplitter();
-    QListWidget *list_view = new QListWidget;
-    splitter->addWidget(list_view);
 
-    splitter->addWidget(list_view);
     splitter->addWidget(editor);
     splitter->setStretchFactor(1, 1);
     splitter->setSizes({220, 680});
 
     setCentralWidget(splitter);
     const auto root = QString::fromStdString(Vault::home_path("~/phos-notes"));
-    splitter->insertWidget(0, new FileTree(root, splitter));
+    splitter->insertWidget(0, new FileTree(root, splitter, editor));
     splitter->setStretchFactor(0, 0);
     splitter->setStretchFactor(1, 1);
 
