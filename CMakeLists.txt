@@ -12,7 +12,8 @@ find_package(fmt REQUIRED)
 find_package(GTest REQUIRED)
 find_package(logalter CONFIG REQUIRED)
 
-add_executable(phos src/main.cc)
+set(CMAKE_AUTORCC ON)
+add_executable(phos src/main.cc assets/assets.qrc)
 
 target_include_directories(phos PRIVATE include)
 target_link_libraries(phos PRIVATE Qt6::Widgets fmt::fmt logalter::logalter)
