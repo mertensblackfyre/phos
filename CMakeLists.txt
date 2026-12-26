@@ -12,7 +12,6 @@ find_package(fmt REQUIRED)
 find_package(GTest REQUIRED)
 find_package(logalter CONFIG REQUIRED)
 
-
 add_executable(phos src/main.cc)
 
 target_include_directories(phos PRIVATE include)
