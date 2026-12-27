@@ -1,79 +1,56 @@
+/* Plain black with SF Pro */
 QMainWindow, QWidget {
-    background-color: #1e1e1e;
-    color: #e5e5e7;
-    font-family: "Inter", "Noto Sans", sans-serif;
-    font-size: 11pt;
+    background-color: #000000;
+    font-family: "SF Pro Text", "SF Pro Display", "SF Pro";
 }
-
-/* Sidebar */
-QTreeView {
-    background-color: #2a2a2c;
-    border: none;
-    outline: none;
-    padding: 8px;
+QTreeView, QTextEdit {
+    background-color: #000000;
 }
-QTreeView::item {
-    padding: 6px 4px;
+QTextEdit {
     border: none;
 }
 QTreeView::item:hover {
-    background-color: #38383a;
+    background-color: #161616;
 }
 QTreeView::item:selected {
-    background-color: #9a7418;
+    background-color: #262626;
+}
+QSplitter::handle {
+    background-color: #1c1c1c;
+}
+
+/* Tabs */
+QTabWidget::pane {
+    border: none;
+    border-top: 1px solid #1c1c1c;
+}
+QTabBar::tab {
+    background-color: #000000;
+    color: #8e8e93;
+    padding: 7px 14px;
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+}
+QTabBar::tab:selected {
+    background-color: #1c1c1c;
     color: #ffffff;
 }
 
-/* Editor */
+QMainWindow, QWidget, QTreeView, QTextEdit {
+    color: #ffffff;
+}
+QTabBar::tab {
+    color: #8e8e93;
+}
+QTabBar::tab:selected {
+    color: #ffffff;
+}
+
+QLabel#fileInfo {
+    color: #8e8e93;
+    padding: 16px 36px 4px 36px;
+}
+
 QTextEdit {
-    background-color: #1e1e1e;
-    color: #e5e5e7;
-    border: none;
-    padding: 24px 40px;
-    font-size: 12pt;
-    selection-background-color: #7a5c14;
-    selection-color: #ffffff;
-}
-
-/* Divider */
-QSplitter::handle {
-    background-color: #3a3a3c;
-}
-QSplitter::handle:horizontal {
-    width: 1px;
-}
-
-/* Scrollbars */
-QScrollBar:vertical {
-    background: transparent;
-    width: 10px;
-    margin: 0;
-}
-QScrollBar::handle:vertical {
-    background: #4a4a4d;
-    border-radius: 4px;
-    min-height: 30px;
-    margin: 1px;
-}
-QScrollBar::handle:vertical:hover {
-    background: #636366;
-}
-QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {
-    height: 0;
-}
-QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical {
-    background: none;
-}
-
-/* Menus */
-QMenu {
-    background-color: #2c2c2e;
-    border: 1px solid #3a3a3c;
-    padding: 4px;
-}
-QMenu::item {
-    padding: 6px 20px;
-}
-QMenu::item:selected {
-    background-color: #9a7418;
+    font-size: 16px;
 }

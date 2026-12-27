@@ -1,5 +1,7 @@
 #include "../include/ui/window.h"
+#include "core/log.h"
 #include <QApplication>
+#include <logger.hpp>
 #include <qcoreevent.h>
 
 #include <QDebug>
@@ -13,7 +15,8 @@ int main(int argc, char *argv[]) {
   if (style.open(QIODevice::ReadOnly)) {
     app.setStyleSheet(QString::fromUtf8(style.readAll()));
   } else {
-    qWarning() << "Could not load stylesheet:" << style.errorString();
+    PHOS_LOG(logalter::LogLevel::WARNING, "Could not load stylesheet: {}",
+             style.errorString().toStdString());
   }
 
   Window window;
