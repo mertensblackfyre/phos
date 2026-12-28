@@ -222,6 +222,57 @@ Popup {
             }
         }
 
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: 12
+
+            ColumnLayout {
+                Layout.fillWidth: true
+                spacing: 2
+                Text {
+                    text: "Vim mode"
+                    color: ThemeManager.text
+                    font.family: "SF Pro Text"
+                    font.pixelSize: 13
+                }
+                Text {
+                    text: "Modal editing (Normal, Insert, Visual)"
+                    color: ThemeManager.textMuted
+                    font.family: "SF Pro Text"
+                    font.pixelSize: 12
+                }
+            }
+
+            Button {
+                id: vimToggleBtn
+                text: ThemeManager.vimMode ? "On" : "Off"
+                scale: vimToggleBtn.pressed ? 0.95 : 1.0
+                onClicked: ThemeManager.vimMode = !ThemeManager.vimMode
+                Behavior on scale { NumberAnimation { duration: 100 } }
+
+                contentItem: Text {
+                    text: vimToggleBtn.text
+                    color: ThemeManager.vimMode ? ThemeManager.background : ThemeManager.text
+                    font.family: "SF Pro Text"
+                    font.pixelSize: 12
+                    font.weight: Font.Medium
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                }
+                background: Rectangle {
+                    implicitWidth: 56
+                    implicitHeight: 28
+                    radius: 5
+                    color: ThemeManager.vimMode ? ThemeManager.accent
+                         : (vimToggleBtn.hovered ? ThemeManager.surfaceHover : ThemeManager.background)
+                    border.color: ThemeManager.vimMode ? ThemeManager.accent : ThemeManager.border
+                    border.width: 1
+                    Behavior on color { ColorAnimation { duration: 150 } }
+                    Behavior on border.color { ColorAnimation { duration: 150 } }
+                }
+            }
+        }
+
         Rectangle {
             Layout.fillWidth: true
             Layout.preferredHeight: 1

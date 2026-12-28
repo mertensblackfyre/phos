@@ -24,6 +24,8 @@ qt_add_qml_module(phos
     SOURCES
         include/vault.h
         include/theme_manager.h
+        include/markdown_highlighter.h
+        include/latex_renderer.h
     RESOURCES
         assets/icons/square-pen.svg
         assets/icons/folder-plus.svg

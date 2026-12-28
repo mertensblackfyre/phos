@@ -7,7 +7,7 @@ import Phos
 Rectangle {
     id: root
     required property Vault vault
-    readonly property int maxTabs: 5
+    property int currentIndex: -1
     signal newNoteRequested()
 
     color: ThemeManager.background
@@ -16,37 +16,41 @@ Rectangle {
     ListModel { id: files }
 
     function openFile(path) {
+        if (!path || vault.isDir(path))
+            return
         for (let i = 0; i < files.count; ++i) {
             if (files.get(i).filePath === path) {
-                bar.currentIndex = i
+                root.currentIndex = i
+                tabList.positionViewAtIndex(i, ListView.Contain)
                 return
             }
         }
         if (vault.read(path) === undefined)
             return
-        if (files.count >= maxTabs && !closeTab(0))
-            return
         files.append({ filePath: path })
-        bar.currentIndex = files.count - 1
+        root.currentIndex = files.count - 1
+        tabList.positionViewAtIndex(root.currentIndex, ListView.Contain)
     }
 
     function closeTab(index) {
-        if (index < 0 || index >= editors.count)
+        if (index < 0 || index >= files.count)
             return true
-        const editor = editors.itemAt(index) as Editor
-        if (editor && !editor.save())
-            return false
-        let current = bar.currentIndex
-        if (index < current)
-            --current
+        if (index < editors.count) {
+            const editor = editors.itemAt(index) as Editor
+            if (editor && !editor.save())
+                return false
+        }
+        let next = root.currentIndex
+        if (index < next)
+            --next
         files.remove(index)
-        bar.currentIndex = Math.min(current, files.count - 1)
+        root.currentIndex = files.count > 0 ? Math.max(0, Math.min(next, files.count - 1)) : -1
         return true
     }
 
     function closeCurrent() {
-        if (bar.currentIndex >= 0)
-            return closeTab(bar.currentIndex)
+        if (root.currentIndex >= 0)
+            return closeTab(root.currentIndex)
         return true
     }
 
@@ -60,7 +64,9 @@ Rectangle {
     }
 
     function saveCurrent() {
-        const editor = editors.itemAt(bar.currentIndex) as Editor
+        if (root.currentIndex < 0 || root.currentIndex >= editors.count)
+            return true
+        const editor = editors.itemAt(root.currentIndex) as Editor
         return editor ? editor.save() : true
     }
 
@@ -94,92 +100,100 @@ Rectangle {
                 Behavior on color { ColorAnimation { duration: 200 } }
             }
 
-            TabBar {
-                id: bar
+            ListView {
+                id: tabList
                 anchors.fill: parent
                 anchors.leftMargin: 10
                 anchors.rightMargin: 10
                 anchors.topMargin: 6
                 anchors.bottomMargin: 6
+                orientation: ListView.Horizontal
                 spacing: 4
-                background: null
+                clip: true
+                boundsBehavior: Flickable.StopAtBounds
+                model: files
 
-                Repeater {
-                    model: files
+                delegate: ItemDelegate {
+                    id: tab
+                    required property int index
+                    required property string filePath
+                    readonly property bool isCurrent: root.currentIndex === tab.index
+                    readonly property Editor editorItem: (tab.index >= 0 && tab.index < editors.count)
+                                                       ? (editors.itemAt(tab.index) as Editor)
+                                                       : null
+                    readonly property bool isDirty: editorItem ? editorItem.dirty : false
 
-                    TabButton {
-                        id: tab
-                        required property int index
-                        required property string filePath
-                        readonly property Editor editorItem: editors.itemAt(tab.index) as Editor
-                        readonly property bool isDirty: editorItem ? editorItem.dirty : false
+                    width: 164
+                    height: 30
+                    padding: 0
+                    leftPadding: 10
+                    rightPadding: 6
+                    opacity: 0.0
 
-                        width: 164
-                        height: 30
-                        opacity: 0.0
+                    Component.onCompleted: opacity = 1.0
+                    Behavior on opacity {
+                        NumberAnimation { duration: 160; easing.type: Easing.OutCubic }
+                    }
 
-                        Component.onCompleted: opacity = 1.0
-                        Behavior on opacity {
-                            NumberAnimation { duration: 160; easing.type: Easing.OutCubic }
+                    onClicked: root.currentIndex = tab.index
+
+                    background: Rectangle {
+                        radius: 7
+                        color: tab.isCurrent ? ThemeManager.surfaceActive
+                             : tab.hovered ? ThemeManager.surfaceHover : "transparent"
+
+                        Behavior on color { ColorAnimation { duration: 150 } }
+                    }
+
+                    contentItem: RowLayout {
+                        spacing: 6
+
+                        Rectangle {
+                            implicitWidth: 6
+                            implicitHeight: 6
+                            radius: 3
+                            color: ThemeManager.accent
+                            visible: opacity > 0
+                            opacity: tab.isDirty ? 1.0 : 0.0
+                            scale: tab.isDirty ? 1.0 : 0.3
+
+                            Behavior on opacity { NumberAnimation { duration: 150 } }
+                            Behavior on scale { NumberAnimation { duration: 150; easing.type: Easing.OutBack } }
+                            Behavior on color { ColorAnimation { duration: 200 } }
                         }
 
-                        background: Rectangle {
-                            radius: 7
-                            color: tab.checked ? ThemeManager.surfaceActive
-                                 : tab.hovered ? ThemeManager.surfaceHover : "transparent"
+                        Text {
+                            Layout.fillWidth: true
+                            text: tab.filePath.split("/").pop().replace(/\.md$/, "")
+                            color: tab.isCurrent ? ThemeManager.text : ThemeManager.textMuted
+                            font.family: "SF Pro Text"
+                            font.pixelSize: 13
+                            elide: Text.ElideRight
+                            verticalAlignment: Text.AlignVCenter
 
                             Behavior on color { ColorAnimation { duration: 150 } }
                         }
 
-                        contentItem: RowLayout {
-                            spacing: 6
+                        ToolButton {
+                            id: closeButton
+                            implicitWidth: 20
+                            implicitHeight: 20
+                            opacity: (tab.hovered || tab.isCurrent || closeButton.hovered) ? 1.0 : 0.0
+                            onClicked: root.closeTab(tab.index)
 
-                            Rectangle {
-                                implicitWidth: 6
-                                implicitHeight: 6
-                                radius: 3
-                                color: ThemeManager.accent
-                                visible: opacity > 0
-                                opacity: tab.isDirty ? 1.0 : 0.0
-                                scale: tab.isDirty ? 1.0 : 0.3
+                            Behavior on opacity { NumberAnimation { duration: 120 } }
 
-                                Behavior on opacity { NumberAnimation { duration: 150 } }
-                                Behavior on scale { NumberAnimation { duration: 150; easing.type: Easing.OutBack } }
-                                Behavior on color { ColorAnimation { duration: 200 } }
+                            contentItem: Text {
+                                text: "×"
+                                color: closeButton.hovered ? ThemeManager.text : ThemeManager.textMuted
+                                horizontalAlignment: Text.AlignHCenter
+                                verticalAlignment: Text.AlignVCenter
+                                Behavior on color { ColorAnimation { duration: 120 } }
                             }
-
-                            Text {
-                                Layout.fillWidth: true
-                                text: tab.filePath.split("/").pop().replace(/\.md$/, "")
-                                color: tab.checked ? ThemeManager.text : ThemeManager.textMuted
-                                font.family: "SF Pro Text"
-                                font.pixelSize: 13
-                                elide: Text.ElideRight
-
-                                Behavior on color { ColorAnimation { duration: 150 } }
-                            }
-
-                            ToolButton {
-                                id: closeButton
-                                implicitWidth: 20
-                                implicitHeight: 20
-                                opacity: (tab.hovered || tab.checked || closeButton.hovered) ? 1.0 : 0.0
-                                onClicked: root.closeTab(tab.index)
-
-                                Behavior on opacity { NumberAnimation { duration: 120 } }
-
-                                contentItem: Text {
-                                    text: "×"
-                                    color: closeButton.hovered ? ThemeManager.text : ThemeManager.textMuted
-                                    horizontalAlignment: Text.AlignHCenter
-                                    verticalAlignment: Text.AlignVCenter
-                                    Behavior on color { ColorAnimation { duration: 120 } }
-                                }
-                                background: Rectangle {
-                                    radius: 4
-                                    color: closeButton.hovered ? ThemeManager.surfaceActive : "transparent"
-                                    Behavior on color { ColorAnimation { duration: 120 } }
-                                }
+                            background: Rectangle {
+                                radius: 4
+                                color: closeButton.hovered ? ThemeManager.surfaceActive : "transparent"
+                                Behavior on color { ColorAnimation { duration: 120 } }
                             }
                         }
                     }
@@ -193,7 +207,7 @@ Rectangle {
 
             StackLayout {
                 anchors.fill: parent
-                currentIndex: bar.currentIndex
+                currentIndex: Math.max(0, Math.min(root.currentIndex, files.count - 1))
                 visible: files.count > 0
 
                 Repeater {

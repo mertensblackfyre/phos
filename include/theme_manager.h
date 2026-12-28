@@ -39,6 +39,7 @@ class ThemeManager : public QObject {
       QStringList availableThemes READ availableThemes NOTIFY themesChanged)
   Q_PROPERTY(int editorFontSize READ editorFontSize WRITE setEditorFontSize
                  NOTIFY editorFontSizeChanged)
+  Q_PROPERTY(bool vimMode READ vimMode WRITE setVimMode NOTIFY vimModeChanged)
 
   Q_PROPERTY(QColor background READ background NOTIFY themeChanged)
   Q_PROPERTY(QColor surface READ surface NOTIFY themeChanged)
@@ -64,11 +65,22 @@ public:
         themes_.contains(saved) ? saved : QStringLiteral("Monochrome");
     editor_font_size_ =
         qBound(12, settings.value("editorFontSize", 16).toInt(), 28);
+    vim_mode_ = settings.value("vimMode", false).toBool();
   }
 
   QString currentTheme() const { return current_theme_; }
   QStringList availableThemes() const { return theme_order_; }
   int editorFontSize() const { return editor_font_size_; }
+  bool vimMode() const { return vim_mode_; }
+
+  void setVimMode(bool enabled) {
+    if (enabled == vim_mode_)
+      return;
+    vim_mode_ = enabled;
+    QSettings settings("phos", "phos");
+    settings.setValue("vimMode", vim_mode_);
+    emit vimModeChanged();
+  }
 
   void setEditorFontSize(int size) {
     const int clamped = qBound(12, size, 28);
@@ -137,10 +149,12 @@ signals:
   void themeChanged();
   void themesChanged();
   void editorFontSizeChanged();
+  void vimModeChanged();
 
 private:
   QString current_theme_;
   int editor_font_size_ = 16;
+  bool vim_mode_ = false;
   QStringList theme_order_;
   QMap<QString, ThemeColors> themes_;
 

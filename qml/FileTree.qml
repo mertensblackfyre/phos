@@ -168,7 +168,10 @@ Rectangle {
                 IconButton {
                     tip: "Collapse all"
                     icon.source: "../assets/icons/chevrons-down-up.svg"
-                    onClicked: tree.collapseRecursively()
+                    onClicked: {
+                        for (let r = tree.rows - 1; r >= 0; --r)
+                            tree.collapseRecursively(r)
+                    }
                 }
                 IconButton {
                     tip: "Themes (Ctrl+Shift+T)"
@@ -223,13 +226,13 @@ Rectangle {
                 contentItem: RowLayout {
                     spacing: 6
 
-                    AbstractButton {
+                    ToolButton {
                         visible: item.isDirectory
                         enabled: false
                         padding: 0
                         background: null
-                        implicitWidth: 15
-                        implicitHeight: 15
+                        implicitWidth: 16
+                        implicitHeight: 16
                         Layout.alignment: Qt.AlignVCenter
                         icon.source: item.expanded
                                    ? "../assets/icons/folder-open.svg"
