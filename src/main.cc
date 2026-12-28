@@ -1,26 +1,18 @@
-#include "../include/ui/window.h"
-#include "core/log.h"
-#include <QApplication>
-#include <logger.hpp>
-#include <qcoreevent.h>
+#include <QGuiApplication>
+#include <QQmlApplicationEngine>
+#include <QQuickStyle>
 
-#include <QDebug>
-#include <QFile>
 int main(int argc, char *argv[]) {
-  QApplication app(argc, argv);
+  QGuiApplication app(argc, argv);
+  app.setOrganizationName("phos");
+  app.setApplicationName("phos");
+  QQuickStyle::setStyle("Basic"); 
 
-  app.setStyle("Fusion");
-
-  QFile style(":/styles/dark.qss");
-  if (style.open(QIODevice::ReadOnly)) {
-    app.setStyleSheet(QString::fromUtf8(style.readAll()));
-  } else {
-    PHOS_LOG(logalter::LogLevel::WARNING, "Could not load stylesheet: {}",
-             style.errorString().toStdString());
-  }
-
-  Window window;
-  window.show();
+  QQmlApplicationEngine engine;
+  QObject::connect(
+      &engine, &QQmlApplicationEngine::objectCreationFailed, &app,
+      [] { QCoreApplication::exit(-1); }, Qt::QueuedConnection);
+  engine.loadFromModule("Phos", "Main");
 
   return app.exec();
 }
